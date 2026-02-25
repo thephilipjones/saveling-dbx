@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary-green: #34a04a;
+  --color-primary-green-dark: #267335;
+  --color-success-green: #267335;
+  --color-danger-red: #c73939;
+  --color-main-text: #2e332f;
+  --color-muted-text: #738075;
+  --color-background-beige: #f5f5dc;
+  --color-card-bg: #ffffff;
+  --color-border: #e5e7e3;
+
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "PT Sans", ui-serif, Georgia, serif;
+
+  --radius-lg: 0.75rem;
+  --radius-md: 0.5rem;
+  --radius-sm: 0.25rem;
+}
+
+@layer base {
+  body {
+    @apply bg-background-beige text-main-text font-serif antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-sans;
+  }
+}

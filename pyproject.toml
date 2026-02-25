@@ -1,0 +1,27 @@
+[project]
+name = "saveling-app"
+version = "0.1.0"
+description = "Family financial literacy app - Databricks App"
+requires-python = ">=3.12"
+dependencies = [
+    "asyncpg>=0.31.0",
+    "bcrypt>=5.0.0",
+    "databricks-sdk>=0.92.0",
+    "fastapi>=0.133.0",
+    "pydantic>=2.12.5",
+    "pyjwt>=2.11.0",
+    "python-multipart>=0.0.22",
+    "uvicorn[standard]>=0.41.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.0.2",
+    "pytest-asyncio>=1.3.0",
+    "pytest-dotenv>=0.5.2",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+env_files = [".env"]
