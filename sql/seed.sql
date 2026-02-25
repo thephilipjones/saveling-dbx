@@ -12,17 +12,17 @@ ON CONFLICT (id) DO NOTHING;
 
 -- Adults
 INSERT INTO users (id, name, type, family_id) VALUES
-    ('b0000000-0000-0000-0000-000000000001', 'Philip', 'ADULT', 'a0000000-0000-0000-0000-000000000001'),
-    ('b0000000-0000-0000-0000-000000000002', 'Rachel', 'ADULT', 'a0000000-0000-0000-0000-000000000001')
+    ('b0000000-0000-0000-0000-000000000001', 'Paul', 'ADULT', 'a0000000-0000-0000-0000-000000000001'),
+    ('b0000000-0000-0000-0000-000000000002', 'Rebecca', 'ADULT', 'a0000000-0000-0000-0000-000000000001')
 ON CONFLICT (id) DO NOTHING;
 
 -- Children
 INSERT INTO users (id, name, type, family_id) VALUES
-    ('b0000000-0000-0000-0000-000000000003', 'Max', 'CHILD', 'a0000000-0000-0000-0000-000000000001'),
-    ('b0000000-0000-0000-0000-000000000004', 'Emma', 'CHILD', 'a0000000-0000-0000-0000-000000000001')
+    ('b0000000-0000-0000-0000-000000000003', 'Mikey', 'CHILD', 'a0000000-0000-0000-0000-000000000001'),
+    ('b0000000-0000-0000-0000-000000000004', 'Veronica', 'CHILD', 'a0000000-0000-0000-0000-000000000001')
 ON CONFLICT (id) DO NOTHING;
 
--- Max's buckets
+-- Mikey's buckets
 INSERT INTO buckets (id, name, icon_id) VALUES
     ('c0000000-0000-0000-0000-000000000001', 'Spend', 'shopping-cart'),
     ('c0000000-0000-0000-0000-000000000002', 'Save', 'piggy-bank'),
@@ -35,7 +35,7 @@ INSERT INTO bucket_memberships (user_id, bucket_id) VALUES
     ('b0000000-0000-0000-0000-000000000003', 'c0000000-0000-0000-0000-000000000003')
 ON CONFLICT DO NOTHING;
 
--- Emma's buckets
+-- Veronica's buckets
 INSERT INTO buckets (id, name, icon_id) VALUES
     ('c0000000-0000-0000-0000-000000000004', 'Spend', 'shopping-cart'),
     ('c0000000-0000-0000-0000-000000000005', 'Save', 'piggy-bank'),
@@ -48,7 +48,7 @@ INSERT INTO bucket_memberships (user_id, bucket_id) VALUES
     ('b0000000-0000-0000-0000-000000000004', 'c0000000-0000-0000-0000-000000000006')
 ON CONFLICT DO NOTHING;
 
--- Sample transactions for Max
+-- Sample transactions for Mikey
 INSERT INTO transactions (type, amount, date, note, bucket_id) VALUES
     ('DEPOSIT', 1000, now() - interval '7 days', 'Weekly allowance', 'c0000000-0000-0000-0000-000000000001'),
     ('DEPOSIT', 500, now() - interval '7 days', 'Weekly allowance', 'c0000000-0000-0000-0000-000000000002'),
@@ -59,7 +59,7 @@ INSERT INTO transactions (type, amount, date, note, bucket_id) VALUES
     ('DEPOSIT', 250, now(), 'Weekly allowance', 'c0000000-0000-0000-0000-000000000003')
 ON CONFLICT DO NOTHING;
 
--- Sample transactions for Emma
+-- Sample transactions for Veronica
 INSERT INTO transactions (type, amount, date, note, bucket_id) VALUES
     ('DEPOSIT', 800, now() - interval '7 days', 'Weekly allowance', 'c0000000-0000-0000-0000-000000000004'),
     ('DEPOSIT', 400, now() - interval '7 days', 'Weekly allowance', 'c0000000-0000-0000-0000-000000000005'),
