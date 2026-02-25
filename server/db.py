@@ -14,11 +14,17 @@ class DatabasePool:
     async def get_pool(self) -> asyncpg.Pool:
         if self._pool is None:
             token = get_oauth_token()
+            # Deployed app: service principal client ID is the Postgres role.
+            # Local dev: fall back to PGUSER (email from .env).
+            user = (
+                os.environ.get("DATABRICKS_CLIENT_ID")
+                or os.environ["PGUSER"]
+            )
             self._pool = await asyncpg.create_pool(
                 host=os.environ["PGHOST"],
                 port=int(os.environ.get("PGPORT", "5432")),
                 database=os.environ.get("PGDATABASE", "saveling"),
-                user=os.environ["PGUSER"],
+                user=user,
                 password=token,
                 ssl="require",
                 min_size=2,

@@ -10,12 +10,10 @@ command:
 
 env:
   - name: PGHOST
-    valueFrom: database
+    value: ep-sweet-fire-d2msu1e7.database.us-east-1.cloud.databricks.com
   - name: PGPORT
-    valueFrom: database
+    value: "5432"
   - name: PGDATABASE
-    valueFrom: database
-  - name: PGUSER
-    valueFrom: database
+    value: saveling
   - name: APP_SECRET
     valueFrom: secret/saveling/APP_SECRET

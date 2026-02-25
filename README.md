@@ -92,7 +92,7 @@ databricks apps create saveling --description "Family financial literacy app" -p
 ### 3. Upload Code
 
 ```bash
-databricks sync . /Users/<email>/saveling-app \
+databricks sync . /Users/<email>/saveling-dbx \
   --exclude node_modules --exclude .venv --exclude __pycache__ \
   --exclude .git --exclude "frontend/src" --exclude "frontend/public" \
   -p <profile>
@@ -102,18 +102,18 @@ databricks sync . /Users/<email>/saveling-app \
 
 ```bash
 databricks apps deploy saveling \
-  --source-code-path /Workspace/Users/<email>/saveling-app \
+  --source-code-path /Workspace/Users/<email>/saveling-dbx \
   -p <profile>
 ```
 
-### 5. Add Database Resource
+### 5. Redeploy
 
-In the Databricks UI: Compute > Apps > saveling > Edit > Add Resource > Database > Select the Lakebase `saveling` project > Permission: "Can connect" > Redeploy.
+The app connects to Lakebase Autoscaling directly via OAuth — no UI database resource step needed. The endpoint hostname is baked into `app.yaml` and the service principal role is created by `setup_db.py`.
 
 ## Project Structure
 
 ```
-saveling-app/
+saveling-dbx/
 ├── app.yaml              # Databricks app config
 ├── app.py                # FastAPI entry point
 ├── setup_db.py           # Database setup script
