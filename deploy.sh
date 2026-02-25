@@ -93,7 +93,7 @@ if [[ "$SKIP_BUILD" == false ]]; then
   echo ""
 fi
 
-# ── 2. Database setup ─────────────────────────────────────────────────────────
+# ── 2. Apply database schema ──────────────────────────────────────────────────
 if [[ "$SKIP_DB" == false ]]; then
   echo "── 2. Applying database schema ───────────────────────────────────────"
   SEED_FLAG=""
@@ -114,10 +114,19 @@ if [[ "$SKIP_DB" == false ]]; then
 
   export PGPASSWORD
   psql "host=${PGHOST} port=5432 dbname=${LAKEBASE_PROJECT} user=${DEPLOY_EMAIL} sslmode=require" <<SQL
-DO \$\$ BEGIN
-  CREATE ROLE "${SP_CLIENT_ID}" WITH LOGIN;
-  EXCEPTION WHEN duplicate_object THEN NULL;
-END \$\$;
+CREATE EXTENSION IF NOT EXISTS databricks_auth;
+DO \$\$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${SP_CLIENT_ID}') THEN
+    EXECUTE 'GRANT "${SP_CLIENT_ID}" TO "${DEPLOY_EMAIL}"';
+    EXECUTE 'REVOKE ALL PRIVILEGES ON DATABASE ${LAKEBASE_PROJECT} FROM "${SP_CLIENT_ID}"';
+    EXECUTE 'DROP OWNED BY "${SP_CLIENT_ID}"';
+    EXECUTE 'REVOKE "${SP_CLIENT_ID}" FROM "${DEPLOY_EMAIL}"';
+    EXECUTE 'DROP ROLE "${SP_CLIENT_ID}"';
+  END IF;
+  PERFORM databricks_create_role('${SP_CLIENT_ID}', 'SERVICE_PRINCIPAL');
+END
+\$\$;
 GRANT CONNECT ON DATABASE ${LAKEBASE_PROJECT} TO "${SP_CLIENT_ID}";
 GRANT USAGE ON SCHEMA public TO "${SP_CLIENT_ID}";
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO "${SP_CLIENT_ID}";
@@ -129,7 +138,7 @@ SQL
 fi
 
 # ── 4. Register app resources (idempotent) ───────────────────────────────────
-echo "── 4. Registering app resources ──────────────────────────────────────"
+echo "── 4. Registering app resources ─────────────────────────────────────"
 databricks apps update "$APP_NAME" --profile "$PROFILE" --json "{
   \"resources\": [{
     \"name\": \"secret/saveling/APP_SECRET\",
@@ -143,28 +152,36 @@ databricks apps update "$APP_NAME" --profile "$PROFILE" --json "{
 echo "App resources registered."
 echo ""
 
-# ── 5. Sync code ──────────────────────────────────────────────────────────────
-echo "── 5. Syncing code to workspace ──────────────────────────────────────"
+# ── 5. Generate requirements.txt ─────────────────────────────────────────────
+echo "── 5. Generating requirements.txt from pyproject.toml ───────────────"
+uv export --no-hashes --no-dev -o requirements.txt
+echo ""
+
+# ── 6. Sync code ──────────────────────────────────────────────────────────────
+echo "── 6. Syncing code to workspace ─────────────────────────────────────"
 databricks sync . "$SOURCE_PATH" \
   --exclude node_modules \
   --exclude .venv \
   --exclude __pycache__ \
   --exclude .git \
+  --exclude .claude \
+  --exclude .mcp.json \
+  --exclude .ai-dev-kit \
   --exclude "frontend/src" \
   --exclude "frontend/public" \
   --profile "$PROFILE" \
   --full
 echo ""
 
-# ── 5b. Upload frontend/dist (gitignored, so sync skips it) ──────────────────
-echo "── 5b. Uploading frontend/dist to workspace ──────────────────────────"
+# ── 7. Upload frontend/dist (gitignored, so sync skips it) ───────────────────
+echo "── 7. Uploading frontend/dist to workspace ──────────────────────────"
 databricks workspace import-dir frontend/dist "$SOURCE_PATH/frontend/dist" \
   --overwrite \
   --profile "$PROFILE"
 echo ""
 
-# ── 5. Deploy app ─────────────────────────────────────────────────────────────
-echo "── 6. Deploying app ──────────────────────────────────────────────────"
+# ── 8. Deploy app ─────────────────────────────────────────────────────────────
+echo "── 8. Deploying app ─────────────────────────────────────────────────"
 databricks apps deploy "$APP_NAME" \
   --source-code-path "$SOURCE_PATH" \
   --profile "$PROFILE"

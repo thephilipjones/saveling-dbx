@@ -15,10 +15,14 @@ def get_workspace_client() -> WorkspaceClient:
 
 def get_oauth_token() -> str:
     client = get_workspace_client()
-    headers = client.config.authenticate()
-    if headers and "Authorization" in headers:
-        return headers["Authorization"].replace("Bearer ", "")
-    raise RuntimeError("Failed to obtain OAuth token")
+    project = os.environ.get("LAKEBASE_PROJECT", "saveling")
+    branch = os.environ.get("LAKEBASE_BRANCH", "production")
+    endpoint = os.environ.get("LAKEBASE_ENDPOINT", "primary")
+    endpoint_path = f"projects/{project}/branches/{branch}/endpoints/{endpoint}"
+    credential = client.postgres.generate_database_credential(endpoint_path)
+    if credential.token:
+        return credential.token
+    raise RuntimeError("Failed to obtain database credential")
 
 
 def get_workspace_host() -> str:
