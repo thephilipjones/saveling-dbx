@@ -36,7 +36,7 @@ def decode_token(token: str) -> dict:
 
 
 async def get_current_family(request: Request) -> str:
-    auth_header = request.headers.get("Authorization", "")
+    auth_header = request.headers.get("X-App-Token", "")
     if not auth_header.startswith("Bearer "):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing authorization")
     token = auth_header.removeprefix("Bearer ")

@@ -11,7 +11,7 @@ import type {
 function getHeaders(): Record<string, string> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   const token = localStorage.getItem("token");
-  if (token) headers["Authorization"] = `Bearer ${token}`;
+  if (token) headers["X-App-Token"] = `Bearer ${token}`;
   const profileId = localStorage.getItem("profileId");
   if (profileId) headers["X-Profile-Id"] = profileId;
   return headers;
