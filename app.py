@@ -38,7 +38,7 @@ async def health():
             await conn.fetchval("SELECT 1")
         return {"status": "ok", "database": "connected"}
     except Exception as e:
-        return {"status": "degraded", "database": str(e)}
+        return {"status": "degraded", "database": "unreachable"}
 
 
 frontend_dir = os.path.join(os.path.dirname(__file__), "frontend", "dist")

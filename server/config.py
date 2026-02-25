@@ -3,7 +3,11 @@ from databricks.sdk import WorkspaceClient
 
 IS_DATABRICKS_APP = bool(os.environ.get("DATABRICKS_APP_NAME"))
 
-APP_SECRET = os.environ.get("APP_SECRET", "dev-secret-change-me")
+APP_SECRET = os.environ.get("APP_SECRET")
+if not APP_SECRET:
+    if IS_DATABRICKS_APP:
+        raise RuntimeError("APP_SECRET environment variable is required")
+    APP_SECRET = "dev-secret-change-me"  # local dev only
 
 
 def get_workspace_client() -> WorkspaceClient:
