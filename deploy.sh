@@ -3,6 +3,11 @@
 # Usage: ./deploy.sh [--profile <profile>] [--seed] [--skip-build] [--skip-db]
 set -euo pipefail
 
+# Load .env for defaults (does not override existing env vars)
+if [[ -f .env ]]; then
+  set -a; source .env; set +a
+fi
+
 APP_NAME="saveling"
 LAKEBASE_PROJECT="saveling"
 LAKEBASE_BRANCH="production"
@@ -123,8 +128,23 @@ SQL
   echo ""
 fi
 
-# ── 4. Sync code ──────────────────────────────────────────────────────────────
-echo "── 4. Syncing code to workspace ──────────────────────────────────────"
+# ── 4. Register app resources (idempotent) ───────────────────────────────────
+echo "── 4. Registering app resources ──────────────────────────────────────"
+databricks apps update "$APP_NAME" --profile "$PROFILE" --json "{
+  \"resources\": [{
+    \"name\": \"secret/saveling/APP_SECRET\",
+    \"secret\": {
+      \"scope\": \"saveling\",
+      \"key\": \"APP_SECRET\",
+      \"permission\": \"READ\"
+    }
+  }]
+}" > /dev/null
+echo "App resources registered."
+echo ""
+
+# ── 5. Sync code ──────────────────────────────────────────────────────────────
+echo "── 5. Syncing code to workspace ──────────────────────────────────────"
 databricks sync . "$SOURCE_PATH" \
   --exclude node_modules \
   --exclude .venv \
@@ -136,8 +156,15 @@ databricks sync . "$SOURCE_PATH" \
   --full
 echo ""
 
+# ── 5b. Upload frontend/dist (gitignored, so sync skips it) ──────────────────
+echo "── 5b. Uploading frontend/dist to workspace ──────────────────────────"
+databricks workspace import-dir frontend/dist "$SOURCE_PATH/frontend/dist" \
+  --overwrite \
+  --profile "$PROFILE"
+echo ""
+
 # ── 5. Deploy app ─────────────────────────────────────────────────────────────
-echo "── 5. Deploying app ──────────────────────────────────────────────────"
+echo "── 6. Deploying app ──────────────────────────────────────────────────"
 databricks apps deploy "$APP_NAME" \
   --source-code-path "$SOURCE_PATH" \
   --profile "$PROFILE"

@@ -12,7 +12,13 @@ npm-debug.log*
 # IDE
 .idea/
 .vscode/
+.cursor/
 *.swp
+
+# Local tool configs
+.ai-dev-kit/
+.claude/
+.mcp.json
 
 # Databricks
 .databricks/
