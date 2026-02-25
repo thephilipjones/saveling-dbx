@@ -765,7 +765,7 @@ wheels = [
 ]
 
 [[package]]
-name = "saveling-app"
+name = "saveling-dbx"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

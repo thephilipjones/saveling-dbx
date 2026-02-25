@@ -1,5 +1,5 @@
 [project]
-name = "saveling-app"
+name = "saveling-dbx"
 version = "0.1.0"
 description = "Family financial literacy app - Databricks App"
 requires-python = ">=3.12"
